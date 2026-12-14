@@ -13,7 +13,10 @@
         'base_automation',
         'mail',
     ],
-    'data': [],
+        'data': [
+        'security/ir.model.access.csv',
+        'views/opportunity_views.xml',
+    ],
     'installable': True,
     'application': True,
 }

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_isgs_opportunity_user,isgs.opportunity user,model_isgs_opportunity,base.group_user,1,1,1,1
+access_isgs_sync_log_user,isgs.sync.log user,model_isgs_sync_log,base.group_user,1,1,1,1
