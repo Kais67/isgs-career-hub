@@ -16,6 +16,7 @@
         'data': [
         'security/ir.model.access.csv',
         'data/skill_data.xml',
+        'data/stage_data.xml',
         'views/opportunity_views.xml',
         'views/skill_views.xml',
         'views/hr_job_views.xml',
@@ -23,7 +24,6 @@
         'views/website_templates.xml',
         'data/cron.xml',
         'data/website_menu.xml',
-    ],
-    'installable': True,
+    ],lable': True,
     'application': True,
 }
