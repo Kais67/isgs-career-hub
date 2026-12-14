@@ -1,6 +1,6 @@
 {
   "applicant_id": 2,
-  "score": 78,
+  "score": 40,
   "summary": "Étudiant en informatique de gestion, bonnes bases en Python et SQL, projets académiques en BI.",
   "reason": "Le profil couvre Python et SQL demandés par le poste, mais aucune expérience Power BI n'apparaît dans le CV.",
   "skills_found": ["Python", "SQL", "Git"],

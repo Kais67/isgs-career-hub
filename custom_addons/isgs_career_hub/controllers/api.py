@@ -94,4 +94,5 @@ class IsgsOpportunityApi(http.Controller):
             'ai_analysis_date': fields.Datetime.now(),
             'ai_error': False,
         })
+        applicant._isgs_route_by_score()
         return request.make_json_response({'status': 'ok', 'id': applicant.id})

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="stage_ai_shortlist" model="hr.recruitment.stage">
+        <field name="name">Présélection IA</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="stage_ai_review" model="hr.recruitment.stage">
+        <field name="name">À examiner</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="stage_ai_low" model="hr.recruitment.stage">
+        <field name="name">Non prioritaire</field>
+        <field name="sequence">1</field>
+        <field name="fold" eval="True"/>
+    </record>
+</odoo>

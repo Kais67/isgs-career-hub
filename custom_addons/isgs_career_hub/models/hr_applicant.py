@@ -51,6 +51,24 @@ class HrApplicant(models.Model):
         return files.filtered(
             lambda f: 'pdf' in (f.mimetype or '') or (f.name or '').lower().endswith('.pdf'))[:1]
 
+
+
+
+    def _isgs_route_by_score(self):
+        """Place la candidature dans la colonne qui correspond à son score IA."""
+        for applicant in self:
+            # On ne touche pas aux candidatures déjà en entretien ou plus loin
+            if applicant.stage_id and applicant.stage_id.sequence > 1:
+                continue
+            if applicant.ai_score >= 75:
+                xmlid = 'isgs_career_hub.stage_ai_shortlist'
+            elif applicant.ai_score >= 50:
+                xmlid = 'isgs_career_hub.stage_ai_review'
+            else:
+                xmlid = 'isgs_career_hub.stage_ai_low'
+            stage = self.env.ref(xmlid, raise_if_not_found=False)
+            if stage:
+                applicant.stage_id = stage
     def action_ai_analyze(self):
         params = self.env['ir.config_parameter'].sudo()
         url = params.get_param('isgs.n8n_webhook_cv')
