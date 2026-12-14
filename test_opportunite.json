@@ -1,0 +1,16 @@
+{
+  "external_id": "aiesec-test-001",
+  "source": "aiesec",
+  "title": "Data Analyst Intern",
+  "url": "https://aiesec.org/opportunity/global-talent/123456",
+  "company": "DataNova",
+  "country": "Germany",
+  "location": "Berlin",
+  "salary": "800 EUR (Monthly)",
+  "duration": "medium",
+  "description": "<p>Stage en analyse de données.</p>",
+  "category": "data_analysis",
+  "relevance_score": 85,
+  "summary_fr": "Stage de 6 mois en analyse de données à Berlin.",
+  "gemini_reason": "Poste orienté SQL et Power BI."
+}
