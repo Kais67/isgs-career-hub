@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="opportunity_list_page" name="Opportunités de stage">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="py-5">
+                    <div class="container">
+                        <h1>Opportunités de stage</h1>
+                        <p class="lead text-muted">Offres collectées automatiquement (AIESEC, Remotive) et classées par l'IA.</p>
+
+                        <div class="mb-4">
+                            <a href="/opportunities"
+                               t-attf-class="btn btn-sm me-1 mb-1 #{'btn-primary' if not current_category else 'btn-outline-primary'}">Toutes</a>
+                            <t t-foreach="categories" t-as="cat">
+                                <a t-attf-href="/opportunities?category=#{cat[0]}"
+                                   t-attf-class="btn btn-sm me-1 mb-1 #{'btn-primary' if current_category == cat[0] else 'btn-outline-primary'}"
+                                   t-out="cat[1]"/>
+                            </t>
+                        </div>
+
+                        <p t-if="not opportunities" class="text-muted">Aucune opportunité publiée pour le moment.</p>
+
+                        <div class="row">
+                            <t t-foreach="opportunities" t-as="opp">
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="card h-100 shadow-sm">
+                                        <div class="card-body">
+                                            <span class="badge text-bg-primary mb-2" t-field="opp.category"/>
+                                            <h5 class="card-title" t-out="opp.name"/>
+                                            <p class="text-muted mb-1">
+                                                <t t-out="opp.company or ''"/> - <t t-out="opp.country or ''"/>
+                                            </p>
+                                            <p class="mb-0">Score IA : <strong t-out="opp.relevance_score"/>/100</p>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-0 pb-3">
+                                            <a t-attf-href="/opportunities/#{opp.id}" class="btn btn-outline-primary btn-sm">Voir le détail</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="opportunity_detail_page" name="Détail d'une opportunité">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="py-5">
+                    <div class="container">
+                        <a href="/opportunities" class="btn btn-link px-0 mb-3">&lt; Retour aux opportunités</a>
+                        <h1 t-out="opportunity.name"/>
+                        <p class="lead text-muted">
+                            <t t-out="opportunity.company or ''"/> - <t t-out="opportunity.location or ''"/> <t t-out="opportunity.country or ''"/>
+                        </p>
+
+                        <div class="mb-3">
+                            <span class="badge text-bg-primary me-1" t-field="opportunity.category"/>
+                            <span class="badge text-bg-secondary me-1" t-field="opportunity.source"/>
+                            <span class="badge text-bg-success">Score IA : <t t-out="opportunity.relevance_score"/>/100</span>
+                        </div>
+
+                        <div t-if="opportunity.summary_fr" class="alert alert-info">
+                            <strong>Résumé : </strong><span t-field="opportunity.summary_fr"/>
+                        </div>
+                        <p t-if="opportunity.salary"><strong>Salaire : </strong><t t-out="opportunity.salary"/></p>
+                        <p t-if="opportunity.duration"><strong>Durée : </strong><span t-field="opportunity.duration"/></p>
+
+                        <div class="my-4" t-field="opportunity.description"/>
+
+                        <a t-if="opportunity.url" t-att-href="opportunity.url" target="_blank" rel="noopener"
+                           class="btn btn-primary btn-lg">Postuler sur la source</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

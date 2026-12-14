@@ -5,6 +5,12 @@
         <field name="model">isgs.opportunity</field>
         <field name="arch" type="xml">
             <list>
+                <!-- NOUVEAU : bouton qui lance WF1 dans n8n -->
+                <header>
+                    <button name="action_sync_opportunities" type="object"
+                            string="Synchroniser maintenant" class="btn-primary"
+                            display="always"/>
+                </header>
                 <field name="name"/>
                 <field name="company"/>
                 <field name="country"/>
@@ -68,6 +74,8 @@
                 <field name="state"/>
                 <field name="received_count"/>
                 <field name="kept_count"/>
+                <!-- NOUVEAU : afficher le message d'erreur dans le journal -->
+                <field name="error_message"/>
             </list>
         </field>
     </record>

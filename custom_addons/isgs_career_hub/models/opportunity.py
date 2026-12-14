@@ -1,3 +1,5 @@
+import requests
+
 from odoo import fields, models
 
 
@@ -40,3 +42,35 @@ class IsgsOpportunity(models.Model):
         'UNIQUE(external_id)',
         "Cette offre existe déjà (même identifiant externe).",
     )
+
+    # ------------------------------------------------------------------
+    # Synchronisation avec n8n (WF1)
+    # ------------------------------------------------------------------
+    def _isgs_notify(self, kind, title, message):
+        """Petit message (vert ou rouge) affiché en haut à droite d'Odoo."""
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'type': kind, 'title': title, 'message': message, 'sticky': False},
+        }
+
+    def action_sync_opportunities(self, trigger='button'):
+        """Appelée par le bouton « Synchroniser maintenant » ou par la tâche planifiée."""
+        params = self.env['ir.config_parameter'].sudo()
+        url = params.get_param('isgs.n8n_webhook_sync')
+        secret = params.get_param('isgs.n8n_secret')
+        log = self.env['isgs.sync.log'].sudo().create({'trigger': trigger, 'state': 'running'})
+        try:
+            response = requests.post(
+                url,
+                json={'sync_log_id': log.id, 'per_page': 100},
+                headers={'X-ISGS-Secret': secret},
+                timeout=15,
+            )
+            response.raise_for_status()
+        except requests.RequestException as error:
+            log.write({'state': 'error', 'error_message': str(error)})
+            return self._isgs_notify('danger', 'Échec de la synchronisation', str(error))
+        return self._isgs_notify(
+            'success', 'Synchronisation lancée',
+            'Les nouvelles offres arriveront dans quelques minutes.')

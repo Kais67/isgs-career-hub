@@ -16,6 +16,9 @@
         'data': [
         'security/ir.model.access.csv',
         'views/opportunity_views.xml',
+        'views/website_templates.xml',
+        'data/cron.xml',
+        'data/website_menu.xml',
     ],
     'installable': True,
     'application': True,
