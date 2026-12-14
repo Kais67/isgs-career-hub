@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_job_form_isgs" model="ir.ui.view">
+        <field name="name">hr.job.form.isgs</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Stage ISGS" name="isgs_internship">
+                    <group>
+                        <group>
+                            <field name="internship_type"/>
+                            <field name="partner_company_id"/>
+                            <field name="remuneration"/>
+                        </group>
+                        <group>
+                            <field name="required_skill_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

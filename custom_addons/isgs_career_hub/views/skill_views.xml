@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="isgs_skill_view_list" model="ir.ui.view">
+        <field name="name">isgs.skill.list</field>
+        <field name="model">isgs.skill</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="category"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="isgs_skill_action" model="ir.actions.act_window">
+        <field name="name">Compétences</field>
+        <field name="res_model">isgs.skill</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="isgs_menu_config" name="Configuration" parent="isgs_menu_root" sequence="90"/>
+    <menuitem id="isgs_menu_skill" name="Compétences" parent="isgs_menu_config" action="isgs_skill_action" sequence="10"/>
+</odoo>

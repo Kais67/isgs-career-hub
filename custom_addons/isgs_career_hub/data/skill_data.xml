@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="skill_python" model="isgs.skill"><field name="name">Python</field><field name="category">language</field></record>
+    <record id="skill_java" model="isgs.skill"><field name="name">Java</field><field name="category">language</field></record>
+    <record id="skill_javascript" model="isgs.skill"><field name="name">JavaScript</field><field name="category">language</field></record>
+    <record id="skill_sql" model="isgs.skill"><field name="name">SQL</field><field name="category">database</field></record>
+    <record id="skill_postgresql" model="isgs.skill"><field name="name">PostgreSQL</field><field name="category">database</field></record>
+    <record id="skill_powerbi" model="isgs.skill"><field name="name">Power BI</field><field name="category">data</field></record>
+    <record id="skill_excel" model="isgs.skill"><field name="name">Excel</field><field name="category">data</field></record>
+    <record id="skill_etl" model="isgs.skill"><field name="name">ETL / Talend</field><field name="category">data</field></record>
+    <record id="skill_dwh" model="isgs.skill"><field name="name">Data Warehouse</field><field name="category">data</field></record>
+    <record id="skill_ml" model="isgs.skill"><field name="name">Machine Learning</field><field name="category">ai</field></record>
+    <record id="skill_pandas" model="isgs.skill"><field name="name">Pandas</field><field name="category">ai</field></record>
+    <record id="skill_git" model="isgs.skill"><field name="name">Git</field><field name="category">tool</field></record>
+    <record id="skill_docker" model="isgs.skill"><field name="name">Docker</field><field name="category">tool</field></record>
+    <record id="skill_odoo" model="isgs.skill"><field name="name">Odoo</field><field name="category">tool</field></record>
+    <record id="skill_english" model="isgs.skill"><field name="name">Anglais</field><field name="category">soft</field></record>
+    <record id="skill_teamwork" model="isgs.skill"><field name="name">Travail en équipe</field><field name="category">soft</field></record>
+</odoo>
