@@ -19,6 +19,7 @@
         'views/opportunity_views.xml',
         'views/skill_views.xml',
         'views/hr_job_views.xml',
+        'views/hr_applicant_views.xml',
         'views/website_templates.xml',
         'data/cron.xml',
         'data/website_menu.xml',

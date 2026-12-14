@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_applicant_form_isgs" model="ir.ui.view">
+        <field name="name">hr.applicant.form.isgs</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ai_analyze" type="object" string="Analyser avec l'IA" class="btn-primary"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Analyse IA" name="isgs_ai">
+                    <group>
+                        <group>
+                            <field name="ai_status"/>
+                            <field name="ai_score" widget="progressbar"/>
+                            <field name="ai_analysis_date"/>
+                        </group>
+                        <group>
+                            <field name="ai_skill_ids" widget="many2many_tags"/>
+                            <field name="ai_missing_skill_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group string="Résumé du profil">
+                        <field name="ai_summary" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Justification de l'IA">
+                        <field name="ai_reason" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Erreur" invisible="ai_status != 'error'">
+                        <field name="ai_error" nolabel="1" colspan="2"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -56,3 +56,42 @@ class IsgsOpportunityApi(http.Controller):
             status = 'created'
 
         return request.make_json_response({'status': status, 'id': record.id})
+
+    @http.route('/isgs/api/applicant_analysis', type='http', auth='public',
+                methods=['POST'], csrf=False)
+    def receive_applicant_analysis(self, **kwargs):
+        # 1. Vérifier le jeton (sinon : refus 401)
+        if not self._check_token():
+            return request.make_json_response({'error': 'unauthorized'}, status=401)
+
+        # 2. Lire le JSON envoyé par n8n (WF2) et retrouver la candidature
+        data = request.get_json_data() or {}
+        try:
+            applicant_id = int(data.get('applicant_id') or 0)
+        except (TypeError, ValueError):
+            applicant_id = 0
+        applicant = request.env['hr.applicant'].sudo().browse(applicant_id)
+        if not applicant_id or not applicant.exists():
+            return request.make_json_response({'error': 'applicant not found'}, status=404)
+
+        # 3. Garder seulement les compétences qui existent dans notre liste
+        Skill = request.env['isgs.skill'].sudo()
+        found = Skill.search([('name', 'in', data.get('skills_found') or [])])
+        missing = Skill.search([('name', 'in', data.get('skills_missing') or [])])
+        try:
+            score = max(0, min(100, int(data.get('score') or 0)))
+        except (TypeError, ValueError):
+            score = 0
+
+        # 4. Écrire le résultat dans l'onglet Analyse IA
+        applicant.write({
+            'ai_status': 'done',
+            'ai_score': score,
+            'ai_summary': data.get('summary') or '',
+            'ai_reason': data.get('reason') or '',
+            'ai_skill_ids': [fields.Command.set(found.ids)],
+            'ai_missing_skill_ids': [fields.Command.set(missing.ids)],
+            'ai_analysis_date': fields.Datetime.now(),
+            'ai_error': False,
+        })
+        return request.make_json_response({'status': 'ok', 'id': applicant.id})
