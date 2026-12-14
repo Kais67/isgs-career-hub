@@ -5,15 +5,8 @@
     'author': 'Groupe G03 - ISG Sousse',
     'category': 'Human Resources/Recruitment',
     'license': 'LGPL-3',
-    'depends': [
-        'hr_recruitment',
-        'website_hr_recruitment',
-        'hr',
-        'crm',
-        'base_automation',
-        'mail',
-    ],
-        'data': [
+    'depends': ['hr_recruitment', 'website_hr_recruitment', 'hr', 'crm', 'base_automation', 'mail'],
+    'data': [
         'security/ir.model.access.csv',
         'data/skill_data.xml',
         'data/stage_data.xml',
@@ -24,6 +17,7 @@
         'views/website_templates.xml',
         'data/cron.xml',
         'data/website_menu.xml',
-    ],lable': True,
+    ],
+    'installable': True,
     'application': True,
 }
