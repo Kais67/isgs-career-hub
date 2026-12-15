@@ -1,0 +1,195 @@
+{
+  "name": "WF2 - Analyse IA des CV",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "isgs-cv",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b40e5b53-3bf0-4f49-a9dd-2913102af98c",
+      "name": "Webhook",
+      "webhookId": "f98fa219-0a5f-4ea8-bddf-a6dcf75e740d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZWyZUt48a0h7Hb6G",
+          "name": "ISGS Secret (entrée)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "body.cv_base64",
+        "options": {
+          "fileName": "={{ $json.body.cv_filename }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "29c8b657-2432-47b5-8e1f-78bd610a94e6",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1cd57538-8406-4f2f-b93d-246be562aba7",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{ parts: [{ text:\n    \"Tu es recruteur pour des stages en informatique de gestion. Compare ce CV au poste. \" +\n    \"Réponds UNIQUEMENT en JSON avec les clés : score (entier 0-100), summary (2 phrases en français sur le profil), \" +\n    \"reason (2 phrases qui justifient le score), skills_found (liste), skills_missing (liste). \" +\n    \"skills_found et skills_missing ne contiennent QUE des noms copiés exactement de cette liste : \" +\n    JSON.stringify($('Webhook').first().json.body.known_skills) + \".\\n\" +\n    \"skills_missing = compétences requises absentes du CV.\\n\\n\" +\n    \"Poste : \" + $('Webhook').first().json.body.job_name + \"\\n\" +\n    \"Compétences requises : \" + $('Webhook').first().json.body.required_skills.join(', ') + \"\\n\" +\n    \"Description du poste : \" + $('Webhook').first().json.body.job_description + \"\\n\\n\" +\n    \"CV :\\n\" + String($json.text).slice(0, 12000)\n  }]}],\n  generationConfig: { responseMimeType: \"application/json\" }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "24312991-ee64-4e41-a94f-6964bbd0f9d4",
+      "name": "Gemini",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Vc0wGhazFzBdRHUf",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook').first().json.body;\nconst text = $input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nlet ai = {};\ntry { ai = JSON.parse(text.replace(/```json|```/g, '').trim()); } catch (e) { ai = {}; }\nconst known = body.known_skills || [];\nconst keep = list => (Array.isArray(list) ? list : []).filter(s => known.includes(s));\nreturn [{ json: {\n  applicant_id: body.applicant_id,\n  score: Math.max(0, Math.min(100, parseInt(ai.score) || 0)),\n  summary: ai.summary || '',\n  reason: ai.reason || 'Réponse IA illisible.',\n  skills_found: keep(ai.skills_found),\n  skills_missing: keep(ai.skills_missing),\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "0bd0edae-bbc7-485a-87d3-b6c3ef1d9236",
+      "name": "Lire la réponse"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/isgs/api/applicant_analysis",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "d7351eed-f2a6-4e3b-8ef1-b6593e7bae87",
+      "name": "Envoyer à Odoo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "K2EtFzRI0lGg4H06",
+          "name": "Odoo API Token"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "main": [
+        [
+          {
+            "node": "Lire la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la réponse": {
+      "main": [
+        [
+          {
+            "node": "Envoyer à Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bb3f3337-4740-4451-b224-7a4cd8fefb8f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91b12b783ceee704b26a562cb2ae052b8551f41765becd0a7bb9cc86759a5971"
+  },
+  "nodeGroups": [],
+  "id": "KPaP6Ru3abTey7wQ",
+  "tags": []
+}
