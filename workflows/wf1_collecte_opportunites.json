@@ -1,0 +1,531 @@
+{
+  "name": "WF1 - Collecte des opportunités",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "POST"
+        ],
+        "path": "isgs-sync",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7f29f800-21d6-444a-8d45-72651c072df3",
+      "name": "Webhook",
+      "webhookId": "e9cf70b4-8b78-47cc-9f9c-90302c35482e",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dL0wC8HVZ9hBhVEM",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gis-api.aiesec.org/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "e316ebe109dd84ed16734e5161a2d236d0a7e6daf499941f7c110078e3c75493"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"operationName\":\"SearchAllOpportunitiesQuery\",\"variables\":{\"page\":1,\"per_page\":9,\"filters\":{\"q\":null,\"sort\":\"created_at\",\"sort_direction\":\"desc\",\"programmes\":[8],\"home_mcs\":[133,2249,1541,1592,539,79,1624,1590,1588,1595,2109,1570,1577,1565,1620,1597,531,1596,1555,1549,1550,1540,1542,494,543,1579,2121,1580,1548,1612,536,2103,57,1573,1564,1544,1560,1618,1547,1536,1587,1619,1601,1558,537,1598,1622,1610,1563,2115],\"regions\":[1629],\"earliest_start_date\":{\"from\":\"2026-12-16\"},\"exclude_home_mcs\":[1559]},\"cdn_region\":\"Global\",\"skipGpOpportunities\":false,\"cover_photo_size\":\"552x312\",\"org_photo_size\":\"300x300\",\"gpPage\":1,\"gpPerPage\":50,\"gpFilters\":{\"q\":null,\"sort\":\"created_at\",\"sort_direction\":\"desc\",\"programmes\":[8],\"home_mcs\":[133,2249,1541,1592,539,79,1624,1590,1588,1595,2109,1570,1577,1565,1620,1597,531,1596,1555,1549,1550,1540,1542,494,543,1579,2121,1580,1548,1612,536,2103,57,1573,1564,1544,1560,1618,1547,1536,1587,1619,1601,1558,537,1598,1622,1610,1563,2115],\"regions\":[1629],\"earliest_start_date\":{\"from\":\"2026-12-16\"},\"exclude_home_mcs\":[1559],\"partner_type\":[\"global\"]}},\"query\":\"query SearchAllOpportunitiesQuery($page: Int, $per_page: Int, $filters: OpportunityFilter, $cdn_region: String, $gpPage: Int, $gpPerPage: Int, $gpFilters: OpportunityFilter, $skipGpOpportunities: Boolean!, $cover_photo_size: String, $org_photo_size: String) {\\n  allOpportunity: opportunities(\\n    filters: $filters\\n    pagination: {page: $page, per_page: $per_page}\\n  ) {\\n    data {\\n      ...OpportunityFragment\\n      __typename\\n    }\\n    paging {\\n      total_items\\n      total_pages\\n      current_page\\n      __typename\\n    }\\n    __typename\\n  }\\n  globalPartnersOpportunities: opportunities(\\n    filters: $gpFilters\\n    pagination: {page: $gpPage, per_page: $gpPerPage}\\n  ) @skip(if: $skipGpOpportunities) {\\n    data {\\n      ...OpportunityFragment\\n      __typename\\n    }\\n    paging {\\n      total_items\\n      total_pages\\n      current_page\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment OpportunityFragment on Opportunity {\\n  applicants_count\\n  cover_photo(cdn_region: $cdn_region, size: $cover_photo_size)\\n  description\\n  id\\n  partner_type\\n  is_favourited\\n  location\\n  project_name\\n  project_description\\n  remote_opportunity\\n  experience_type\\n  title\\n  branch {\\n    company {\\n      id\\n      name\\n      profile_photo(cdn_region: $cdn_region, size: $org_photo_size)\\n      __typename\\n    }\\n    id\\n    __typename\\n  }\\n  host_lc {\\n    id\\n    address_detail {\\n      id\\n      country\\n      __typename\\n    }\\n    __typename\\n  }\\n  opportunity_duration_type {\\n    id\\n    duration_type\\n    __typename\\n  }\\n  programme {\\n    id\\n    short_name\\n    short_name_display\\n    __typename\\n  }\\n  sdg_info {\\n    id\\n    sdg_target {\\n      description\\n      goal_index\\n      id\\n      parent {\\n        id\\n        name\\n        short_name\\n        __typename\\n      }\\n      target_id\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        288,
+        -112
+      ],
+      "id": "f99bf927-1bab-4906-862d-b06f4cf33d49",
+      "name": "AIESEC"
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = $input.first().json.data || {};\n\nconst opportunities = [\n  ...(root.allOpportunity?.data || []),\n  ...(root.globalPartnersOpportunities?.data || [])\n];\n\n// Éliminer les doublons par ID\nconst unique = [...new Map(\n  opportunities.map(o => [String(o.id), o])\n).values()];\n\nreturn unique.map(o => ({\n  json: {\n    external_id: 'aiesec-' + o.id,\n    title: o.title || '',\n    source: 'aiesec',\n    url: 'https://aiesec.org/opportunity/' + o.id,\n    company: o.branch?.company?.name || '',\n    country: o.host_lc?.address_detail?.country || '',\n    location: o.location || '',\n    salary: '',\n    duration: o.opportunity_duration_type?.duration_type || null,\n    description: o.description || ''\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "9eba3e7a-a4f9-45e3-aefe-1f4baeafaa31",
+      "name": "Normaliser AIESEC"
+    },
+    {
+      "parameters": {
+        "url": "https://remotive.com/api/remote-jobs?category=data&limit=50",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        112,
+        240
+      ],
+      "id": "219807e7-41f1-412a-98a7-9ab78c76ddeb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst jobs = $input.first().json.jobs || [];\n\nreturn jobs.map(j => ({\n  json: {\n    external_id: 'remotive-' + j.id,\n    title: j.title,\n    source: 'remotive',\n    url: j.url,\n    company: j.company_name,\n    country: j.candidate_required_location || 'Remote',\n    location: 'Remote',\n    salary: j.salary || '',\n    duration: null,\n    description: j.description || '',\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        256
+      ],
+      "id": "b189c2b2-f4d4-44e8-b0c1-879c6fa97b81",
+      "name": "Normaliser Remotive"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "f5c8f97b-462d-4251-9f59-89d0ad6fe04b",
+      "name": "Fusionner les opportunités"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "external_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -112
+      ],
+      "id": "a4a8f0d5-7790-45cd-964f-275381682f91",
+      "name": "Supprimer les doublons"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7bba2c1e-094e-4d14-9f91-16c9cd125f8d",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "data|analyst|analytics|bi|sql|python|machine learning|ia|ai|engineer",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "a93c66e9-b6b5-4c71-86c4-91f65990b9c3",
+      "name": "Filtrer les offres Data"
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        -112
+      ],
+      "id": "881b427c-362c-463c-8889-52445c571344",
+      "name": "Limiter à 20 offres"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1632,
+        -112
+      ],
+      "id": "ff8cfba6-a76d-440c-aa56-a1c924b2b4a5",
+      "name": "Traiter chaque offre"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  contents: [{\n    parts: [{\n      text:\n        \"Tu es conseiller de stages pour des étudiants en informatique de gestion (BI, data). \" +\n        \"Réponds UNIQUEMENT en JSON avec les clés : category (data_science|data_analysis|data_engineering|ai_ml|database|backend_data|other), \" +\n        \"relevance_score (entier 0-100), duration (short|medium|long|null), summary_fr (2 phrases en français), gemini_reason (1 phrase).\\n\\n\" +\n        \"Titre : \" + $json.title +\n        \"\\nEntreprise : \" + $json.company +\n        \"\\nPays : \" + $json.country +\n        \"\\nDescription : \" + String($json.description).replace(/<[^>]+>/g, ' ').slice(0, 3000)\n    }]\n  }],\n  generationConfig: {\n    responseMimeType: \"application/json\"\n  }\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1872,
+        -96
+      ],
+      "id": "6ed5d450-7632-4927-8757-41bab62a9709",
+      "name": "Gemini - Classification",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TbsVZtNLS6QQVb0n",
+          "name": "API GEMINI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const offer = $('Traiter chaque offre').item.json;\n\n\nconst text = $json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n\nlet ai = {};\ntry {\n  ai = JSON.parse(text.replace(/```json|```/g, '').trim());\n} catch (e) {\n  ai = {};\n}\n\nreturn {\n  json: {\n    ...offer,\n    category: ai.category || 'other',\n    relevance_score: parseInt(ai.relevance_score) || 0,\n    duration: ai.duration || offer.duration || null,\n    summary_fr: ai.summary_fr || '',\n    gemini_reason: ai.gemini_reason || '',\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        -96
+      ],
+      "id": "50b92bf9-4e39-4ac6-9433-edc0c4d0a5c8",
+      "name": "Parser Gemini"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "22e3e23c-add1-410e-b8c5-a6e51e63c016",
+              "leftValue": "={{ $json.relevance_score }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2288,
+        -96
+      ],
+      "id": "813165e5-939b-44ff-838d-9f6d66e338de",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/isgs/api/opportunities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify($json) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2592,
+        -144
+      ],
+      "id": "0c045595-b5f6-4954-9358-73c031ebe87b",
+      "name": "Envoyer offre vers Odoo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QTuiYwz5ddbDFSyN",
+          "name": "ODOO API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        2704,
+        16
+      ],
+      "id": "64d3bf85-99d0-401c-9aba-1c76fbd1b4d2",
+      "name": "Wait - 15 secondes",
+      "webhookId": "f0d72bc4-ad6d-4e56-81c1-ec89f28e3564"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/isgs/api/sync_log",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  sync_log_id: $('Webhook').first().json.body.sync_log_id,\n  state: 'done',\n  received_count: $('Supprimer les doublons').all().length,\n  kept_count: $('If').all().length\n}) }}\n\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1808,
+        -272
+      ],
+      "id": "80a5860c-6979-4ce7-bbc3-a91e234783ba",
+      "name": "Cloturer Sync Log",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QTuiYwz5ddbDFSyN",
+          "name": "ODOO API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AIESEC",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AIESEC": {
+      "main": [
+        [
+          {
+            "node": "Normaliser AIESEC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Normaliser Remotive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser AIESEC": {
+      "main": [
+        [
+          {
+            "node": "Fusionner les opportunités",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser Remotive": {
+      "main": [
+        [
+          {
+            "node": "Fusionner les opportunités",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fusionner les opportunités": {
+      "main": [
+        [
+          {
+            "node": "Supprimer les doublons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supprimer les doublons": {
+      "main": [
+        [
+          {
+            "node": "Filtrer les offres Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrer les offres Data": {
+      "main": [
+        [
+          {
+            "node": "Limiter à 20 offres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limiter à 20 offres": {
+      "main": [
+        [
+          {
+            "node": "Traiter chaque offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traiter chaque offre": {
+      "main": [
+        [
+          {
+            "node": "Cloturer Sync Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini - Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Classification": {
+      "main": [
+        [
+          {
+            "node": "Parser Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser Gemini": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Envoyer offre vers Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait - 15 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer offre vers Odoo": {
+      "main": [
+        [
+          {
+            "node": "Wait - 15 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 15 secondes": {
+      "main": [
+        [
+          {
+            "node": "Traiter chaque offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2d1a88fd-3c12-4dcc-979c-ac63afd67f9e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4df47f147657f240cd4d33adc4cda1d7ecd6d1771eef114221a24d349b3f83b"
+  },
+  "nodeGroups": [],
+  "id": "JYon5PuhbGXYy7Hl",
+  "tags": []
+}

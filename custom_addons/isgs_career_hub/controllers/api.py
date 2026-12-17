@@ -56,6 +56,51 @@ class IsgsOpportunityApi(http.Controller):
             status = 'created'
 
         return request.make_json_response({'status': status, 'id': record.id})
+    
+    @http.route('/isgs/api/sync_log', type='http', auth='public',
+                methods=['POST'], csrf=False)
+    def update_sync_log(self, **kwargs):
+        if not self._check_token():
+            return request.make_json_response(
+                {'error': 'unauthorized'}, status=401)
+
+        data = request.get_json_data() or {}
+
+        try:
+            sync_log_id = int(data.get('sync_log_id') or 0)
+        except (TypeError, ValueError):
+            sync_log_id = 0
+
+        log = request.env['isgs.sync.log'].sudo().browse(sync_log_id)
+
+        if not sync_log_id or not log.exists():
+            return request.make_json_response(
+                {'error': 'sync log not found'}, status=404)
+
+        state = data.get('state')
+        if state not in ('running', 'done', 'error'):
+            return request.make_json_response(
+                {'error': 'invalid state'}, status=400)
+
+        try:
+            received_count = max(0, int(data.get('received_count') or 0))
+            kept_count = max(0, int(data.get('kept_count') or 0))
+        except (TypeError, ValueError):
+            return request.make_json_response(
+                {'error': 'invalid counts'}, status=400)
+
+        log.write({
+            'state': state,
+            'received_count': received_count,
+            'kept_count': kept_count,
+            'error_message': data.get('error_message') or False,
+        })
+
+        return request.make_json_response({
+            'status': 'updated',
+            'sync_log_id': log.id
+        })
+
 
     @http.route('/isgs/api/applicant_analysis', type='http', auth='public',
                 methods=['POST'], csrf=False)
